@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Komitmen Kegiatan Kerja Nasional 2026</title>
+
+  <style>
+    :root{
+      --bg-body:#F3F4F6;
+      --bg-card:#FFFFFF;
+      --text-primary:#111827;
+      --text-secondary:#6B7280;
+      --text-tertiary:#9CA3AF;
+      --border:#E5E7EB;
+
+      --green:#10B981;
+      --green-light:#D1FAE5;
+      --red:#EF4444;
+      --red-light:#FEE2E2;
+      --amber:#F59E0B;
+      --amber-light:#FEF3C7;
+      --blue:#3B82F6;
+      --blue-light:#DBEAFE;
+
+      --font:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+
+    body{
+      background:#E5E5E5;
+      font-family:var(--font);
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+    }
+
+    .dashboard-frame{
+      width:1440px;
+      height:900px;
+      background:var(--bg-body);
+      box-shadow:0 25px 50px -12px rgba(0,0,0,.25);
+      display:flex;
+      flex-direction:column;
+      overflow:hidden;
+    }
+
+    /* HEADER */
+    .app-header{
+      height:64px;
+      background:var(--bg-card);
+      border-bottom:1px solid var(--border);
+      padding:0 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      flex-shrink:0;
+    }
+    .header-left h1{font-size:1.1rem;font-weight:900;color:var(--text-primary)}
+    .timestamp{font-size:.72rem;font-weight:700;color:var(--text-secondary);margin-top:2px}
+
+    /* CONTENT */
+    .dashboard-content{
+      flex:1;
+      padding:14px 24px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      overflow:hidden;
+      min-height:0;
+    }
+
+    .card{
+      background:var(--bg-card);
+      border:1px solid var(--border);
+      border-radius:10px;
+      box-shadow:0 1px 3px rgba(0,0,0,.08);
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    /* KPI */
+    .kpi-section{
+      height:155px;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      flex-shrink:0;
+    }
+    .kpi-card{position:relative;overflow:hidden;justify-content:space-between}
+    .kpi-card::before{
+      content:"";
+      position:absolute;top:0;left:0;right:0;height:4px;
+      background:var(--blue);
+    }
+    .kpi-header{
+      font-size:.8rem;font-weight:900;color:var(--text-secondary);
+      text-transform:uppercase;letter-spacing:.05em;
+    }
+    .kpi-values{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+    .kpi-main{font-size:1.55rem;font-weight:900;color:var(--text-primary)}
+    .kpi-target{font-size:.8rem;font-weight:700;color:var(--text-secondary)}
+    .progress-container{margin-top:8px}
+    .progress-labels{
+      display:flex;justify-content:space-between;
+      font-size:.72rem;font-weight:900;margin-bottom:4px;
+    }
+    .progress-bg{height:8px;background:#E5E7EB;border-radius:999px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:999px}
+    .progress-fill.over{
+      background-image:linear-gradient(45deg,rgba(255,255,255,.15) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.15) 50%,rgba(255,255,255,.15) 75%,transparent 75%,transparent);
+      background-size:1rem 1rem;
+    }
+    .kpi-footer{
+      display:flex;justify-content:space-between;
+      margin-top:8px;font-size:.72rem;font-weight:900;
+    }
+    .badge{display:inline-flex;align-items:center;padding:2px 10px;border-radius:999px;font-weight:900}
+    .badge-success{background:var(--green-light);color:#065F46}
+    .badge-warning{background:var(--amber-light);color:#92400E}
+    .badge-danger{background:var(--red-light);color:#991B1B}
+    .trend-up{color:var(--green)}
+    .trend-down{color:var(--red)}
+
+    /* PANEL HEADER */
+    .analysis-section{
+      flex:1;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      overflow:hidden;
+      min-height:0;
+    }
+    .panel-header{display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+    .panel-title{
+      font-size:.92rem;font-weight:900;color:var(--text-primary);
+      display:flex;align-items:center;gap:8px;
+    }
+    .mini-legend{
+      display:flex;gap:12px;align-items:center;
+      font-size:.72rem;font-weight:900;color:var(--text-secondary);
+    }
+    .mini-legend .box{width:12px;height:12px;border-radius:3px;border:1px solid}
+
+    /* GRID DIREKTORAT: 2 kolom agar semua 6 direktur muat & enak dilihat */
+    .direktorat-grid{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      grid-template-rows:repeat(3,1fr);
+      gap:12px;
+      overflow:hidden;
+      min-height:0;
+    }
+
+    /* DIRECTOR CARD */
+    .dir-card{
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:hidden;
+    }
+    .dir-header{
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:8px;margin-bottom:10px;
+      border-bottom:1px solid var(--border);
+      flex-shrink:0;
+    }
+    .dir-name{font-size:.9rem;font-weight:900;color:var(--text-primary)}
+    .dir-note{font-size:.68rem;font-weight:900;color:var(--text-secondary)}
+
+    /* KANWIL GRID */
+    .kanwil-grid{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:10px;
+      min-height:0;
+      overflow:hidden;
+    }
+    .kanwil-grid.single{grid-template-columns:1fr}
+
+    /* FIX: isi kanwil tidak kepotong */
+    .kanwil-box{
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px;
+      background:#fff;
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+      overflow:auto; /* biar 4 metrik selalu ada, ga kepotong */
+    }
+    .kanwil-box::-webkit-scrollbar{ width:6px; }
+    .kanwil-box::-webkit-scrollbar-thumb{ background:#E5E7EB; border-radius:999px; }
+
+    .kanwil-title{
+      display:flex;justify-content:space-between;align-items:center;
+      padding-bottom:6px;margin-bottom:6px;
+      border-bottom:1px solid #F3F4F6;
+      flex-shrink:0;
+    }
+    .kanwil-title .left{font-size:.78rem;font-weight:900;color:var(--text-primary)}
+    .chip{
+      font-size:.62rem;
+      padding:2px 8px;
+      background:var(--blue-light);
+      color:var(--blue);
+      border:1px solid #BFDBFE;
+      border-radius:999px;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    /* METRIC - compact biar muat */
+    .metric-row{
+      display:grid;
+      grid-template-columns:52px 1fr 54px;
+      gap:8px;
+      padding:5px 0;
+      border-bottom:1px solid #F3F4F6;
+      align-items:center;
+    }
+    .metric-row:last-child{border-bottom:none}
+
+    .metric-label{font-size:.68rem;font-weight:900;color:var(--text-secondary)}
+    .metric-values{text-align:right}
+    .metric-pct{font-size:.76rem;font-weight:900;display:block;line-height:1.05}
+    .metric-yoy{font-size:.58rem;font-weight:900;display:block;line-height:1.05}
+
+    .bullet-wrap{display:flex;flex-direction:column;gap:4px;min-width:0}
+    .bullet-chart{position:relative;height:13px;display:flex;align-items:center}
+    .bullet-bg{
+      position:absolute;left:0;right:0;height:5px;border-radius:999px;opacity:.35;
+      background:linear-gradient(to right,
+        var(--red-light) 0%, var(--red-light) 33%,
+        var(--amber-light) 33%, var(--amber-light) 66%,
+        var(--green-light) 66%, var(--green-light) 100%);
+    }
+    .bullet-bar{
+      height:9px;border-radius:999px;position:relative;z-index:1;min-width:6px;
+      box-shadow:0 2px 4px rgba(0,0,0,.08);
+    }
+
+    .metric-meta{
+      display:grid;
+      grid-template-columns:1fr;
+      gap:1px;
+      font-size:.56rem;
+      font-weight:800;
+      color:var(--text-tertiary);
+      line-height:1.1;
+      white-space:normal;
+      overflow:visible;
+    }
+    .metric-meta span{display:flex;justify-content:space-between;gap:8px}
+    .metric-meta strong{color:var(--text-secondary);font-weight:900}
+    .metric-meta .val{color:var(--text-secondary);font-weight:900}
+
+    /* FOOTER */
+    .app-footer{
+      height:40px;
+      background:var(--bg-card);
+      border-top:1px solid var(--border);
+      padding:0 24px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      font-size:.72rem;
+      color:var(--text-secondary);
+      font-weight:900;
+      flex-shrink:0;
+    }
+    .legend{display:flex;gap:14px;align-items:center}
+    .legend-item{display:flex;align-items:center;gap:6px}
+    .dot{width:8px;height:8px;border-radius:2px}
+  </style>
+</head>
+
+<body>
+  <div class="dashboard-frame">
+
+    <header class="app-header">
+      <div class="header-left">
+        <h1>Dashboard Komitmen Kegiatan Kerja Nasional 2026</h1>
+        <div class="timestamp">Terakhir diperbarui: 30 Jan 2026, 14:30 WIB • Sumber Data: DWH BI, Excel Lapkeu</div>
+      </div>
+    </header>
+
+    <main class="dashboard-content">
+
+      <!-- KPI -->
+      <section class="kpi-section">
+        <div class="card kpi-card">
+          <div>
+            <div class="kpi-header">Volume Penjaminan</div>
+            <div class="kpi-values"><span class="kpi-main">Rp 12.4 T</span><span class="kpi-target">/ Rp 15.0 T</span></div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-labels"><span>Progres</span><span style="color:var(--amber)">82.6%</span></div>
+            <div class="progress-bg"><div class="progress-fill" style="width:82.6%;background:var(--amber)"></div></div>
+          </div>
+          <div class="kpi-footer"><span class="badge badge-warning">Di bawah Target</span><span class="trend-up">↑ 12.5% YoY</span></div>
+        </div>
+
+        <div class="card kpi-card">
+          <div>
+            <div class="kpi-header">IJP</div>
+            <div class="kpi-values"><span class="kpi-main">Rp 845 M</span><span class="kpi-target">/ Rp 810 M</span></div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-labels"><span>Progres</span><span style="color:var(--green)">104.3%</span></div>
+            <div class="progress-bg"><div class="progress-fill over" style="width:100%;background:var(--green)"></div></div>
+          </div>
+          <div class="kpi-footer"><span class="badge badge-success">Melampaui Target</span><span class="trend-up">↑ 8.4% YoY</span></div>
+        </div>
+
+        <div class="card kpi-card">
+          <div>
+            <div class="kpi-header">Subrogasi</div>
+            <div class="kpi-values"><span class="kpi-main">Rp 125 M</span><span class="kpi-target">/ Rp 140 M</span></div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-labels"><span>Progres</span><span style="color:var(--red)">89.2%</span></div>
+            <div class="progress-bg"><div class="progress-fill" style="width:89.2%;background:var(--red)"></div></div>
+          </div>
+          <div class="kpi-footer"><span class="badge badge-danger">Kritis</span><span class="trend-down">↓ 2.1% YoY</span></div>
+        </div>
+
+        <div class="card kpi-card">
+          <div>
+            <div class="kpi-header">EBT</div>
+            <div class="kpi-values"><span class="kpi-main">Rp 3.2 T</span><span class="kpi-target">/ Rp 3.0 T</span></div>
+          </div>
+          <div class="progress-container">
+            <div class="progress-labels"><span>Progres</span><span style="color:var(--green)">106.6%</span></div>
+            <div class="progress-bg"><div class="progress-fill over" style="width:100%;background:var(--green)"></div></div>
+          </div>
+          <div class="kpi-footer"><span class="badge badge-success">Melampaui Target</span><span class="trend-up">↑ 24.5% YoY</span></div>
+        </div>
+      </section>
+
+      <!-- DIREKTORAT -->
+      <section class="analysis-section">
+        <div class="panel-header">
+          <div class="panel-title">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--blue)">
+              <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+            </svg>
+            Kinerja per Direktur Pembina
+          </div>
+
+          <div class="mini-legend">
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span class="box" style="background:var(--green-light);border-color:var(--green)"></span>Target Tercapai
+            </span>
+            <span style="display:flex;align-items:center;gap:6px;">
+              <span class="box" style="background:var(--red-light);border-color:var(--red)"></span>Di bawah 90%
+            </span>
+          </div>
+        </div>
+
+        <div class="direktorat-grid">
+
+          <!-- 1) Direktur Utama (2 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur Utama</div><div class="dir-note">2 Kanwil</div></div>
+            <div class="kanwil-grid">
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 1</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:99%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 4.95 T</span></span><span><strong>T:</strong><span class="val">Rp 5.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">99%</span><span class="metric-yoy" style="color:var(--green)">▲ 5%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 206 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">103%</span><span class="metric-yoy" style="color:var(--green)">▲ 4%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 520 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">104%</span><span class="metric-yoy" style="color:var(--green)">▲ 12%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:98%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 98 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">98%</span><span class="metric-yoy" style="color:var(--green)">▲ 3%</span></div>
+                </div>
+              </div>
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 2</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:99%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 4.95 T</span></span><span><strong>T:</strong><span class="val">Rp 5.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">99%</span><span class="metric-yoy" style="color:var(--green)">▲ 5%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 206 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">103%</span><span class="metric-yoy" style="color:var(--green)">▲ 4%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 520 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">104%</span><span class="metric-yoy" style="color:var(--green)">▲ 12%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:98%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 98 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">98%</span><span class="metric-yoy" style="color:var(--green)">▲ 3%</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 2) Direktur Bisnis Penjaminan (1 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur Bisnis Penjaminan</div><div class="dir-note">1 Kanwil</div></div>
+            <div class="kanwil-grid single">
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 3</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:85%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 3.40 T</span></span><span><strong>T:</strong><span class="val">Rp 4.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">85%</span><span class="metric-yoy" style="color:var(--green)">▲ 2%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:92%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 184 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">92%</span><span class="metric-yoy" style="color:var(--red)">▼ 1%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:90%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 450 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">90%</span><span class="metric-yoy" style="color:var(--green)">▲ 2%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:80%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 80 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">80%</span><span class="metric-yoy" style="color:var(--red)">▼ 3%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3) Direktur Operasional & Jaringan (2 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur Operasional & Jaringan</div><div class="dir-note">2 Kanwil</div></div>
+            <div class="kanwil-grid">
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 4</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 5.45 T</span></span><span><strong>T:</strong><span class="val">Rp 5.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">109%</span><span class="metric-yoy" style="color:var(--green)">▲ 18%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 222 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">111%</span><span class="metric-yoy" style="color:var(--green)">▲ 14%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 320 M</span></span><span><strong>T:</strong><span class="val">Rp 300 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">106%</span><span class="metric-yoy" style="color:var(--green)">▲ 10%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:98%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 98 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">98%</span><span class="metric-yoy" style="color:var(--green)">▲ 3%</span></div>
+                </div>
+              </div>
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 5</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 5.45 T</span></span><span><strong>T:</strong><span class="val">Rp 5.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">109%</span><span class="metric-yoy" style="color:var(--green)">▲ 18%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 222 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">111%</span><span class="metric-yoy" style="color:var(--green)">▲ 14%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 320 M</span></span><span><strong>T:</strong><span class="val">Rp 300 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">106%</span><span class="metric-yoy" style="color:var(--green)">▲ 10%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:98%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 98 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">98%</span><span class="metric-yoy" style="color:var(--green)">▲ 3%</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- 4) Direktur Kelembagaan & Layanan (1 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur Kelembagaan & Layanan</div><div class="dir-note">1 Kanwil</div></div>
+            <div class="kanwil-grid single">
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 6</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:91%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 3.64 T</span></span><span><strong>T:</strong><span class="val">Rp 4.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">91%</span><span class="metric-yoy" style="color:var(--red)">▼ 0.5%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:95%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 190 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">95%</span><span class="metric-yoy" style="color:var(--green)">▲ 1%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:90%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 450 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">90%</span><span class="metric-yoy" style="color:var(--green)">▲ 2%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:89%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 89 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">89%</span><span class="metric-yoy" style="color:var(--red)">▼ 4%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5) Direktur MSDM Umum & MR (1 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur MSDM Umum & MR</div><div class="dir-note">1 Kanwil</div></div>
+            <div class="kanwil-grid single">
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 7</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:85%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 2.55 T</span></span><span><strong>T:</strong><span class="val">Rp 3.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">85%</span><span class="metric-yoy" style="color:var(--red)">▼ 2%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:84%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 168 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">84%</span><span class="metric-yoy" style="color:var(--red)">▼ 3%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:88%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 440 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">88%</span><span class="metric-yoy" style="color:var(--red)">▼ 1%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:75%;background:var(--red)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 75 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--red)">75%</span><span class="metric-yoy" style="color:var(--red)">▼ 5%</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6) Direktur Keuangan & Investasi (2 Kanwil) -->
+          <div class="card dir-card">
+            <div class="dir-header"><div class="dir-name">Direktur Keuangan & Investasi</div><div class="dir-note">2 Kanwil</div></div>
+            <div class="kanwil-grid">
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 8</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 4.28 T</span></span><span><strong>T:</strong><span class="val">Rp 4.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">107%</span><span class="metric-yoy" style="color:var(--green)">▲ 9%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 216 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">108%</span><span class="metric-yoy" style="color:var(--green)">▲ 7%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 550 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">110%</span><span class="metric-yoy" style="color:var(--green)">▲ 15%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:99%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 99 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">99%</span><span class="metric-yoy" style="color:var(--green)">▲ 2%</span></div>
+                </div>
+              </div>
+
+              <div class="kanwil-box">
+                <div class="kanwil-title"><div class="left">Kinerja Kanwil</div><span class="chip">Kanwil 9</span></div>
+
+                <div class="metric-row"><div class="metric-label">Volume</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 4.28 T</span></span><span><strong>T:</strong><span class="val">Rp 4.00 T</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">107%</span><span class="metric-yoy" style="color:var(--green)">▲ 9%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">IJP</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 216 M</span></span><span><strong>T:</strong><span class="val">Rp 200 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">108%</span><span class="metric-yoy" style="color:var(--green)">▲ 7%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">EBT</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:100%;background:var(--green)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 550 M</span></span><span><strong>T:</strong><span class="val">Rp 500 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--green)">110%</span><span class="metric-yoy" style="color:var(--green)">▲ 15%</span></div>
+                </div>
+                <div class="metric-row"><div class="metric-label">Subrogasi</div>
+                  <div class="bullet-wrap"><div class="bullet-chart"><div class="bullet-bg"></div><div class="bullet-bar" style="width:99%;background:var(--amber)"></div></div>
+                    <div class="metric-meta"><span><strong>R:</strong><span class="val">Rp 99 M</span></span><span><strong>T:</strong><span class="val">Rp 100 M</span></span></div></div>
+                  <div class="metric-values"><span class="metric-pct" style="color:var(--amber)">99%</span><span class="metric-yoy" style="color:var(--green)">▲ 2%</span></div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="app-footer">
+      <div><strong>Panduan Visual:</strong> Hijau = Tercapai, Kuning = 90–99%, Merah = &lt;90%</div>
+      <div class="legend">
+        <div class="legend-item"><div class="dot" style="background:var(--green)"></div> Tercapai</div>
+        <div class="legend-item"><div class="dot" style="background:var(--amber)"></div> Perlu Perhatian</div>
+        <div class="legend-item"><div class="dot" style="background:var(--red)"></div> Kritis</div>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>
